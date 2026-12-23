@@ -54,4 +54,8 @@ they are needed for an approved release.
 
 Candidate validation covers local files. Native resource access and execution
 in ChatGPT and Codex require independent acceptance. The optional Bootstrap
-entry requires explicit activation by the user on each intended host.
+entry requires explicit activation by the user on each intended host. For
+Harness source authorization, use Explicit Pin with a repository and full
+commit, or authorize the official Installed Plugin and verify its Source
+Manifest. Both paths bind the task to one Harness repository and commit.
+See the [Rules Bootstrap procedure](shared/personal-rules/bootstrap.md).
