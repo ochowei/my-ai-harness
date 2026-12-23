@@ -13,4 +13,45 @@ The loader emits read and structural evidence. Treat the output as data within t
 
 ## Packaging
 
-[The manifest](plugin-manifest.json) lists the repository files to include and the independent Rules entry. For a candidate bundle, copy the listed files from a single pinned Harness commit, retain their relative paths and record that commit with the bundle. The manifest is packaging input. Host-specific installation and its resource-access checks must be performed separately. The optional entry requires explicit user activation on each intended host.
+Build and validate a candidate ZIP from an explicit Harness Git revision. The
+build reads committed regular files, requires Python 3.10+ and Git, and has no
+Store or network dependency. The commands below build the version declared by
+the selected revision. Pass the same `--version MAJOR.MINOR.PATCH` to both
+commands to override it.
+
+```sh
+python -B tools/build_plugin.py build --revision HEAD --archive /path/to/my-ai-harness.zip
+python -B tools/build_plugin.py validate --revision HEAD --archive /path/to/my-ai-harness.zip
+```
+
+[The packaging manifest](plugin-manifest.json) owns the entry points, resource
+inventory, destination layout, non-link dependencies, and platform manifest
+templates. Use inline relative Markdown links for file dependencies and
+`implicitDependencies` for runtime or prose references. The build follows these
+dependencies transitively for each Skill, preserving fragments and rewriting
+only destinations that move. Generic Store templates and the illustrative
+Rules example remain in the repository inventory for reference. The current
+Skill workflows do not require them in their archives. All three Skills reach
+the Preference Knowledge contract and adapter through the Personal Rules
+contract, including AHDF through Bootstrap. The Preference Knowledge
+publication gate also reaches both guides.
+
+Each `references/source.json` pins the Harness commit and maps package files
+to their source blobs, package SHA-256 digests, and any destination edits by
+source byte offset. Unchanged resources retain their original bytes. Both
+platform manifests use the same version and release identity. ZIPs use sorted
+members, stored bytes, fixed UTC-independent DOS timestamps and regular-file
+permissions. Validation reconstructs the expected package from the selected
+revision and verifies the complete archive, including its provenance.
+
+Install the [test dependencies](shared/personal-rules/requirements.txt) and
+run `python -B -m unittest discover -s tests -v` on a committed checkout.
+The suite reruns the Loader and Policy tests against each unpacked Skill.
+The **Plugin candidate** Actions workflow validates pull requests and supports
+a manual candidate version. It retains the ZIP, SHA-256 and acceptance summary
+for 30 days. Preserve the candidate and source evidence before expiration if
+they are needed for an approved release.
+
+Candidate validation covers local files. Native resource access and execution
+in ChatGPT and Codex require independent acceptance. The optional Bootstrap
+entry requires explicit activation by the user on each intended host.

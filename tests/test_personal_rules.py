@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -11,7 +12,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 RULES = ROOT / "shared/personal-rules"
-sys.path.insert(0, str(RULES))
+sys.path.insert(0, os.environ.get("HARNESS_RULES_TEST_DIR", str(RULES)))
 from load import SCHEMA, load_snapshot, parse_index
 from policy import Assessment, ExceptionApproval, assess_operation, publication_allowed
 
