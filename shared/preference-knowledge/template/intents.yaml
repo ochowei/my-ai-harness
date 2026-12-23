@@ -1,0 +1,12 @@
+schema_version: 1
+items:
+  - id: explore
+    description: Explore concepts or possibilities.
+  - id: understand
+    description: Understand a concept or mechanism.
+  - id: decide
+    description: Compare options and make a decision.
+  - id: execute
+    description: Advance or perform a task.
+  - id: verify
+    description: Check evidence, correctness or status.
