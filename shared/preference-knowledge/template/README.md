@@ -1,0 +1,3 @@
+# Preference store template
+
+Copy into a separately authorized repository. Configure its URL, branch and visibility in the AI platform; never use the harness itself as a personal store. Use the shared preference knowledge contract v0.1 from the installed harness. Review all content before publishing. The template contains generic defaults and no personal data. principles.md contains general principles; structured files contain dimensions, intents, active preferences and pending candidates. examples.md is illustrative. Consolidation is manually triggered. Git history records revisions; do not publish raw conversations or private evidence.
