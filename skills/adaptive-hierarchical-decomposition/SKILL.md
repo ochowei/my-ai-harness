@@ -5,6 +5,8 @@ description: Decompose goals, problems, requirements, research or work into adap
 
 # Adaptive Hierarchical Decomposition
 
+When the user has enabled Personal Rules, use the [shared Bootstrap procedure](../../shared/personal-rules/bootstrap.md) to obtain or reassess the current task's Rules context. Apply the shared authority and risk criteria before affected operations. Assess Rules against the plan's actual operations and deliverables.
+
 ## Purpose and scope
 
 Produce a minimum sufficient hierarchy for the intended executor and use case. Do not maximize detail or force a fixed Goal → Phase → Job → Task hierarchy. This skill governs decomposition, not the entire planning lifecycle or execution authorization. It can be invoked independently or by a planning skill.

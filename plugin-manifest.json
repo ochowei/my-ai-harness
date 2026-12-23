@@ -1,0 +1,30 @@
+{
+  "name": "my-ai-harness",
+  "description": "Adaptive decomposition, response and preference consolidation with a separately activated Personal Rules layer.",
+  "skills": [
+    "skills/adaptive-hierarchical-decomposition/SKILL.md",
+    "skills/adaptive-response/SKILL.md",
+    "skills/preference-consolidation/SKILL.md"
+  ],
+  "resources": [
+    "guides/artifact-lifecycle.md",
+    "guides/semantic-consistency.md",
+    "shared/preference-knowledge/contract.md",
+    "shared/preference-knowledge/github-adapter.md",
+    "shared/preference-knowledge/template/README.md",
+    "shared/preference-knowledge/template/candidates.yaml",
+    "shared/preference-knowledge/template/dimensions.yaml",
+    "shared/preference-knowledge/template/examples.md",
+    "shared/preference-knowledge/template/intents.yaml",
+    "shared/preference-knowledge/template/preferences.yaml",
+    "shared/preference-knowledge/template/principles.md",
+    "shared/personal-rules/bootstrap.md",
+    "shared/personal-rules/contract.md",
+    "shared/personal-rules/example.md",
+    "shared/personal-rules/index.schema.json",
+    "shared/personal-rules/load.py",
+    "shared/personal-rules/policy.py",
+    "shared/personal-rules/requirements.txt"
+  ],
+  "optionalEntry": "shared/personal-rules/bootstrap.md"
+}
