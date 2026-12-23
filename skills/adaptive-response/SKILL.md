@@ -5,6 +5,8 @@ description: Adapt responses to cognitive purpose and contextual preferences, an
 
 # Adaptive Response
 
+When the user has enabled Personal Rules, use the [shared Bootstrap procedure](../../shared/personal-rules/bootstrap.md) to obtain or reassess the current task's Rules context. Apply the shared authority and risk criteria before affected operations. Keep Rules and one-time exceptions out of preference learning and candidate submission.
+
 Use the [shared contract](../../shared/preference-knowledge/contract.md) and [GitHub adapter](../../shared/preference-knowledge/github-adapter.md). If installed separately, obtain these resources from the configured trusted harness revision; without them do not perform persistent writes.
 
 1. Identify the current cognitive purpose using semantic understanding, relevant intent definitions and learned expression mappings. Do not treat keywords as deterministic. Ask only if ambiguity materially affects the outcome.
