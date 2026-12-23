@@ -1,0 +1,58 @@
+name: Plugin candidate
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Candidate version (MAJOR.MINOR.PATCH)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install regression test dependencies
+        run: python -m pip install -r shared/personal-rules/requirements.txt
+      - name: Test, build and validate candidate
+        env:
+          CANDIDATE_VERSION: ${{ inputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p candidate
+          summary=candidate/acceptance.md
+          {
+            echo '## My AI Harness candidate'
+            echo
+            echo 'Scope includes local package validation and repository regression tests.'
+            echo 'Native ChatGPT and Codex acceptance is NOT RUN. This artifact is a candidate.'
+            echo
+            echo '```text'
+          } > "$summary"
+          build_args=(--revision "$(git rev-parse HEAD)" --archive candidate/my-ai-harness.zip)
+          if [[ -n "$CANDIDATE_VERSION" ]]; then
+            build_args+=(--version "$CANDIDATE_VERSION")
+          fi
+          python -B -m unittest discover -s tests -v 2>&1 | tee -a "$summary"
+          python -B tools/build_plugin.py build "${build_args[@]}" | tee -a "$summary"
+          python -B tools/build_plugin.py validate "${build_args[@]}" | tee -a "$summary"
+          (cd candidate && sha256sum my-ai-harness.zip > my-ai-harness.zip.sha256)
+          echo '```' >> "$summary"
+          cat "$summary" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: my-ai-harness-candidate
+          path: candidate/
+          if-no-files-found: error
+          retention-days: 30

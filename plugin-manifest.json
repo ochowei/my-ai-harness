@@ -26,5 +26,72 @@
     "shared/personal-rules/policy.py",
     "shared/personal-rules/requirements.txt"
   ],
-  "optionalEntry": "shared/personal-rules/bootstrap.md"
+  "optionalEntry": "shared/personal-rules/bootstrap.md",
+  "version": "0.3.1",
+  "manifests": {
+    "plugin.json": {
+      "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+      "name": "my-ai-harness",
+      "description": "Adaptive decomposition, response adaptation and preference learning.",
+      "author": {
+        "name": "Wei Chang",
+        "email": "ochowei@gmail.com"
+      },
+      "repository": "https://github.com/ochowei/my-ai-harness",
+      "extensions": {
+        "com.openai": {
+          "interface": {
+            "capabilities": [
+              "Interactive"
+            ],
+            "category": "Productivity",
+            "developerName": "Wei Chang",
+            "displayName": "My AI Harness",
+            "longDescription": "Adaptive hierarchical decomposition, context-aware responses and governed preference learning.",
+            "shortDescription": "Adaptive AI workflows"
+          }
+        }
+      }
+    },
+    ".codex-plugin/plugin.json": {
+      "interface": {
+        "capabilities": [
+          "Interactive"
+        ],
+        "category": "Productivity",
+        "developerName": "Wei Chang",
+        "displayName": "My AI Harness",
+        "longDescription": "Adaptive hierarchical decomposition, context-aware responses and governed preference learning.",
+        "shortDescription": "Adaptive AI workflows",
+        "defaultPrompt": null
+      },
+      "name": "my-ai-harness",
+      "description": "Adaptive decomposition, response adaptation and preference learning.",
+      "author": {
+        "name": "Wei Chang",
+        "email": "ochowei@gmail.com"
+      },
+      "keywords": [],
+      "repository": "https://github.com/ochowei/my-ai-harness",
+      "skills": "./skills"
+    }
+  },
+  "implicitDependencies": {
+    "shared/personal-rules/bootstrap.md": [
+      "shared/personal-rules/load.py",
+      "shared/personal-rules/policy.py"
+    ],
+    "shared/personal-rules/load.py": [
+      "shared/personal-rules/index.schema.json",
+      "shared/personal-rules/requirements.txt"
+    ],
+    "shared/preference-knowledge/contract.md": [
+      "guides/artifact-lifecycle.md",
+      "guides/semantic-consistency.md"
+    ]
+  },
+  "referenceLayout": {
+    "shared/": "",
+    "guides/": "guides/"
+  }
 }
