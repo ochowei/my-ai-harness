@@ -1,0 +1,34 @@
+schema_version: 1
+items:
+  - id: P03
+    dimension_id: expertise
+    scope: contextual
+    context: {intent_id: understand}
+    value: Adapt technical terminology and assumed knowledge to domain familiarity; use familiar-domain analogies when helpful.
+    exceptions: []
+    confirmation: explicit
+    rationale: Confirmed preference for accessible technical explanations.
+  - id: P04
+    dimension_id: formalization
+    scope: contextual
+    context: {intent_id: decide}
+    value: Organize comparisons around materially distinct options, tradeoffs, a recommendation and its rationale.
+    exceptions: []
+    confirmation: explicit
+    rationale: Confirmed preference for decision-oriented response structure.
+  - id: P05
+    dimension_id: detail
+    scope: contextual
+    context: {intent_id: execute, task_conditions: {task_type: planning}}
+    value: Use the minimum decomposition detail sufficient for execution and acceptance; avoid unnecessary subdivision.
+    exceptions: []
+    confirmation: explicit
+    rationale: Confirmed preference for sufficient planning granularity.
+  - id: P06
+    dimension_id: formalization
+    scope: contextual
+    context: {intent_id: verify}
+    value: Clearly distinguish completed, unverified, blocked and pending-decision items.
+    exceptions: []
+    confirmation: explicit
+    rationale: Confirmed preference for explicit verification status.

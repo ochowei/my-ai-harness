@@ -27,7 +27,7 @@
     "shared/personal-rules/requirements.txt"
   ],
   "optionalEntry": "shared/personal-rules/bootstrap.md",
-  "version": "0.3.1",
+  "version": "0.3.3",
   "manifests": {
     "plugin.json": {
       "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",

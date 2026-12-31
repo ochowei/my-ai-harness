@@ -5,11 +5,16 @@ The Harness provides Adaptive Response, Preference Consolidation and Adaptive Hi
 Follow the [Rules Bootstrap procedure](shared/personal-rules/bootstrap.md) for task entry, host capability checks, and safe degradation. For a verified local Store checkout, validate its authorized snapshot with Python 3.10+ and the [loader dependencies](shared/personal-rules/requirements.txt):
 
 ```sh
-python shared/personal-rules/load.py /path/to/verified-store FULL_STORE_COMMIT
+python shared/personal-rules/load.py /path/to/verified-store FULL_STORE_COMMIT --store-root personal
+# Legacy standalone Store: use --store-root .
 python -B -m unittest discover -s tests -v
 ```
 
 The loader emits read and structural evidence. Treat the output as data within the trusted host procedure. `policy.py` offers gates for host-supplied semantic assessments, operation permissions, exceptions and reviewed publication. The host remains responsible for interpreting Scope, verifying authorization, enforcing publication guards and observing the resulting behavior.
+
+## Personal Store
+
+The owner-approved Store is under `personal/` (see [its README](personal/README.md)). Harness source, personal data, and publication authority remain separate logical layers. On cutover explicitly configure the same repository at ref `main` and root `personal` for Store reads/writes; use the separately verified immutable Harness pin for Skill resources. The standalone Store at root `.` is still supported for rollback. See Bootstrap for the authorization template. Personal data updates are read from the configured current Store commit and do not require packaging or reinstalling the Plugin. Never bundle `personal/` into a release.
 
 ## Packaging
 
