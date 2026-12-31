@@ -1,0 +1,20 @@
+schema_version: 1
+items:
+- id: A
+  path: rules/core.md
+- id: B
+  path: rules/core.md
+- id: RULE-1
+  path: rules/artifact-lifecycle.md
+- id: RULE-2
+  path: rules/artifact-lifecycle.md
+- id: RULE-3
+  path: rules/artifact-lifecycle.md
+- id: RULE-4
+  path: rules/artifact-lifecycle.md
+- id: RULE-5
+  path: rules/artifact-lifecycle.md
+- id: RULE-6
+  path: rules/semantic-consistency.md
+- id: RULE-7
+  path: rules/artifact-lifecycle.md

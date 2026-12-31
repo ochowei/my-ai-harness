@@ -88,6 +88,10 @@ class PluginPackageTests(unittest.TestCase):
                     self.assertIn(b"../preference-knowledge/contract.md#publication-gate", packaged)
 
         self.assertEqual(set(self.members), expected)
+        self.assertFalse(any(path.startswith("personal/") for path in self.members))
+        for name in SKILLS:
+            metadata = json.loads(self.members[f"skills/{name}/references/source.json"])
+            self.assertFalse(any(r["source_path"].startswith("personal/") for r in metadata["files"]))
 
     def test_repeated_revision_builds_and_version_override(self):
         clean_snapshot = Snapshot(ROOT, self.snapshot.commit)
@@ -151,4 +155,4 @@ class PluginPackageTests(unittest.TestCase):
                         capture_output=True, text=True,
                     )
                     self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-                    self.assertIn("Ran 11 tests", result.stderr)
+                    self.assertIn("Ran 15 tests", result.stderr)

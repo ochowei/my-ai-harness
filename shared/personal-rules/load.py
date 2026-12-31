@@ -26,6 +26,7 @@ class Snapshot:
     issues: list = field(default_factory=list)
     complete: bool = True
     index_valid: bool = False
+    store_root: str = "."
 
 
 class IndexLoader(yaml.SafeLoader):
@@ -103,25 +104,35 @@ def git(checkout, *args):
     ).stdout
 
 
-def load_snapshot(checkout, revision):
-    """The caller vouches for checkout provenance and the authorized immutable revision."""
+def load_snapshot(checkout, revision, *, store_root="."):
+    """Read Rules at an authorized Store root and immutable Git revision.
+
+    Record paths remain Store-relative; the caller explicitly establishes source
+    and root authorization independently from the Harness pin.
+    """
+    if store_root not in (".", "personal"):
+        raise ValueError("Store root must be . or personal")
+    prefix = "" if store_root == "." else "personal/"
     if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", revision):
         raise ValueError("a full commit ID is required")
-    result = Snapshot(revision)
+    result = Snapshot(revision, store_root=store_root)
     try:
         if git(checkout, "cat-file", "-t", revision).strip() != b"commit":
             raise ValueError("not a commit")
-        tree = git(checkout, "ls-tree", "-rz", revision, "--", "rules")
+        tree = git(checkout, "ls-tree", "-rz", revision, "--", prefix + "rules")
         inventory = {}
         for entry in tree.rstrip(b"\0").split(b"\0") if tree else []:
             metadata, path_bytes = entry.split(b"\t", 1)
             mode, kind, blob = metadata.decode("ascii").split()
-            path = path_bytes.decode("utf-8")
+            repo_path = path_bytes.decode("utf-8")
+            if not repo_path.startswith(prefix):
+                raise ValueError("Rules inventory outside Store root")
+            path = repo_path.removeprefix(prefix)
             if mode not in {"100644", "100755"} or kind != "blob" or (
                 path != INDEX and not re.fullmatch(PATH_PATTERN, path)
             ):
                 result.complete = False
-                result.issues.append("Unexpected file type or path in rules/")
+                result.issues.append(f"Unexpected file type or path in {prefix}rules/")
                 continue
             inventory[path] = blob
     except (OSError, ValueError, subprocess.SubprocessError):
@@ -187,9 +198,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkout", help="a checkout whose source has already been verified")
     parser.add_argument("revision", help="authorized full Git commit ID")
+    parser.add_argument("--store-root", choices=(".", "personal"), default=".",
+                        help="authorized Store directory relative to repository root (default: legacy .)")
     args = parser.parse_args()
     try:
-        result = load_snapshot(args.checkout, args.revision)
+        result = load_snapshot(args.checkout, args.revision, store_root=args.store_root)
     except ValueError as error:
         parser.error(str(error))
     print(json.dumps(asdict(result), ensure_ascii=False, indent=2))

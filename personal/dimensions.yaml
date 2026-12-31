@@ -1,0 +1,14 @@
+schema_version: 1
+items:
+  - id: abstraction
+    description: Conceptual versus concrete representation.
+  - id: detail
+    description: Amount of supporting information.
+  - id: expertise
+    description: Technical vocabulary and assumed knowledge.
+  - id: explanation_depth
+    description: Depth of causal or logical explanation.
+  - id: breadth
+    description: Scope of relevant topics covered.
+  - id: formalization
+    description: Degree of formal structure or notation.
