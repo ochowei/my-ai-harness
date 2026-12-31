@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RULES = ROOT / "shared/personal-rules"
 sys.path.insert(0, os.environ.get("HARNESS_RULES_TEST_DIR", str(RULES)))
 from load import SCHEMA, load_snapshot, parse_index
-from policy import Assessment, ExceptionApproval, assess_operation, publication_allowed
+from policy import Assessment, ExceptionApproval, assess_operation, publication_allowed, store_paths_allowed
 
 
 def rule(rule_id, scope, requirement):
@@ -118,6 +118,67 @@ items:
         self.assertFalse(snapshot.index_valid)
         self.assertEqual([record["id"] for record in snapshot.rules], ["DEMO-CORE"])
 
+    def test_unified_root_is_explicit_and_pinned(self):
+        personal = self.store / "personal"
+        personal.mkdir()
+        self.git("mv", "rules", "personal/rules")
+        (self.store / "rules").mkdir()
+        self.write("core.md", rule("OUTSIDE", "Unrelated", "Do not read."))
+        self.write("index.yaml", "schema_version: 1\nitems: [{id: OUTSIDE, path: rules/core.md}]")
+        unified = self.commit()
+        self.assertEqual([r["id"] for r in load_snapshot(self.store, unified).rules], ["OUTSIDE"])
+        snapshot = load_snapshot(self.store, unified, store_root="personal")
+        self.assertTrue(snapshot.complete)
+        self.assertTrue(snapshot.index_valid)
+        self.assertEqual(snapshot.store_root, "personal")
+        self.assertEqual([r["id"] for r in snapshot.rules], ["DEMO-CORE", "DEMO-GARDEN"])
+        self.assertEqual(snapshot.rules[0]["path"], "rules/core.md")
+        # Neither current working tree nor new Store revisions alter a pinned read.
+        (personal / "rules/core.md").write_text(rule("DEMO-CORE", "Test", "New value"))
+        updated = self.commit()
+        self.assertEqual(load_snapshot(self.store, unified, store_root="personal"), snapshot)
+        self.assertNotEqual(load_snapshot(self.store, updated, store_root="personal").rules, snapshot.rules)
+        for root in ("../personal", "/personal", "personal/../rules", "personal/", "personal//rules"):
+            with self.subTest(root=root), self.assertRaises(ValueError):
+                load_snapshot(self.store, unified, store_root=root)
+
+    def test_unified_root_rejects_missing_and_linked_rules(self):
+        self.assertFalse(load_snapshot(self.store, self.revision, store_root="personal").complete)
+        personal = self.store / "personal"
+        personal.mkdir()
+        (personal / "rules").symlink_to("../rules")
+        snapshot = load_snapshot(self.store, self.commit(), store_root="personal")
+        self.assertFalse(snapshot.complete)
+        self.assertFalse(snapshot.index_valid)
+
+    def test_actor_write_boundaries_in_unified_store(self):
+        root = "personal"
+        self.assertTrue(store_paths_allowed("rules-review", root, ["personal/rules/core.md", "personal/rules/index.yaml"]))
+        self.assertTrue(store_paths_allowed("preference-consolidation", root, ["personal/preferences.yaml", "personal/candidates.yaml"]))
+        self.assertTrue(store_paths_allowed("preference-learning", root, ["personal/candidates.yaml"]))
+        for actor, paths in (
+            ("rules-review", ["personal/preferences.yaml"]),
+            ("rules-review", ["shared/personal-rules/contract.md"]),
+            ("rules-review", ["rules/core.md"]),
+            ("rules-review", ["personal/rules/../core.md"]),
+            ("preference-consolidation", ["personal/rules/core.md"]),
+            ("preference-consolidation", ["skills/adaptive-response/SKILL.md"]),
+            ("preference-learning", ["personal/preferences.yaml"]),
+            ("preference-learning", ["personal/candidates.yaml", "plugin-manifest.json"]),
+        ):
+            with self.subTest(actor=actor, paths=paths):
+                self.assertFalse(store_paths_allowed(actor, root, paths))
+        self.assertFalse(store_paths_allowed("rules-review", "../personal", ["../personal/rules/core.md"]))
+        self.assertFalse(store_paths_allowed("rules-review", root, []))
+        self.assertTrue(store_paths_allowed("rules-review", ".", ["rules/core.md"]))
+        proposal = dict(target="synthetic/harness", store_root=root, visibility="public",
+                        base=self.revision, changes={"personal/rules/core.md": "updated"})
+        args = dict(actor="rules-review", proposal=proposal, approval=dict(proposal),
+                    current_base=self.revision, safe_for_target=True, guarded_write=True)
+        self.assertTrue(publication_allowed(**args))
+        outside = dict(proposal, changes={"shared/personal-rules/load.py": "updated"})
+        self.assertFalse(publication_allowed(**dict(args, proposal=outside, approval=outside)))
+
     def test_conflict_exception_and_tool_permission(self):
         snapshot = self.load()
         scopes = {record["id"]: Assessment("applicable", True) for record in snapshot.rules}
@@ -169,6 +230,25 @@ class HarnessRegressionTests(unittest.TestCase):
                 for link in re.findall(r"\]\(([^)]+)\)", path.read_text()):
                     if "://" not in link and not link.startswith("#"):
                         self.assertTrue((path.parent / link.split("#", 1)[0]).exists(), (entry, link))
+
+    def test_repository_personal_store_inventory(self):
+        revision = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
+        snapshot = load_snapshot(ROOT, revision, store_root="personal")
+        self.assertTrue(snapshot.complete, snapshot.issues)
+        self.assertTrue(snapshot.index_valid, snapshot.issues)
+        self.assertTrue(snapshot.rules)
+        docs = {p.stem: yaml.safe_load(p.read_text()) for p in (ROOT / "personal").glob("*.yaml")}
+        self.assertEqual(set(docs), {"dimensions", "intents", "preferences", "candidates"})
+        for doc in docs.values():
+            self.assertEqual(doc["schema_version"], 1)
+            ids = [item["id"] for item in doc["items"]]
+            self.assertEqual(len(ids), len(set(ids)))
+        dimensions = {item["id"] for item in docs["dimensions"]["items"]}
+        intents = {item["id"] for item in docs["intents"]["items"]}
+        for record in docs["preferences"]["items"]:
+            self.assertIn(record["dimension_id"], dimensions)
+            if "intent_id" in record["context"]:
+                self.assertIn(record["context"]["intent_id"], intents)
 
     def test_rules_schema_example_and_preference_templates(self):
         jsonschema.Draft202012Validator.check_schema(SCHEMA)
